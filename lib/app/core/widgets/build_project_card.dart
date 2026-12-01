@@ -119,7 +119,7 @@ class BuildProjectCard extends StatelessWidget {
                   ),
                 ),
               ),
-              thumbnail != "" && thumbnail != null
+              _projectMediaPreview(project, thumbnail)
                   ? InkWell(
                     onTap: () {
                       Get.toNamed(
@@ -132,11 +132,8 @@ class BuildProjectCard extends StatelessWidget {
                       width: 50,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          child: Image.network(
-                            Helpers().resolveImageUrl(thumbnail ?? ""),
-                            fit: BoxFit.fill,
-                          ),
+                        child: _mediaThumbnail(
+                          _firstProjectImage(project, thumbnail),
                         ),
                       ),
                     ),
@@ -264,4 +261,34 @@ class BuildProjectCard extends StatelessWidget {
       backgroundColor: Colors.transparent,
     );
   }
+}
+
+Widget _mediaThumbnail(String? image) =>
+    image != null
+        ? Image.network(
+            Helpers().resolveImageUrl(image),
+            fit: BoxFit.cover,
+          )
+        : const ColoredBox(
+            color: Color(0xFFE8E8E8),
+            child: Icon(Icons.play_circle_fill, color: Colors.black54),
+          );
+
+String? _firstProjectImage(UnitDetails project, String? fallback) {
+  for (final attachment in project.imageAtt ?? const []) {
+    if (attachment.attachmentType?.toLowerCase().trim() == 'image' &&
+        (attachment.images?.trim().isNotEmpty ?? false)) {
+      return attachment.images;
+    }
+  }
+  if (project.imageAtt?.isNotEmpty ?? false) return null;
+  return fallback?.trim().isNotEmpty == true ? fallback : null;
+}
+
+bool _projectMediaPreview(UnitDetails project, String? fallback) {
+  if (_firstProjectImage(project, fallback) != null) return true;
+  return project.imageAtt?.any((attachment) =>
+          attachment.attachmentType?.toLowerCase().trim() == 'video' &&
+          (attachment.images?.trim().isNotEmpty ?? false)) ??
+      false;
 }

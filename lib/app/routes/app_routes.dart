@@ -24,6 +24,10 @@ abstract class AppRoutes {
   static const stateDashboard = '/state-dashboard';
   static const officerList = '/officer-list';
   static const functional = '/functional';
+  static const nirdQuestion = '/nird-question';
+  static const nirdListView = '/nird-list-view';
+  static const dmwoListView = '/dmwo-list-view';
+  static const dmwoQuestion = '/dmwo-question';
 
   // Add more routes as needed
 }

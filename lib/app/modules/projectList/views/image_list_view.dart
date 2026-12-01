@@ -109,15 +109,16 @@ class ImageListView extends GetView<ImageListController> {
                               ...group.roleGroups.entries.map((roleEntry) {
                                 final role = roleEntry.key;
                                 final attachments = roleEntry.value;
-                                final imageUrls = attachments
-                                    .where(_isImageAttachment)
-                                    .map(
-                                      (attachment) => Helpers()
-                                          .resolveImageUrl(
-                                            attachment.images ?? '',
-                                          ),
-                                    )
-                                    .toList();
+                                final imageUrls =
+                                    attachments
+                                        .where(_isImageAttachment)
+                                        .map(
+                                          (attachment) =>
+                                              Helpers().resolveImageUrl(
+                                                attachment.images ?? '',
+                                              ),
+                                        )
+                                        .toList();
 
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,10 +194,7 @@ class _ImageTile extends StatelessWidget {
   final String imageUrl;
   final VoidCallback onTap;
 
-  const _ImageTile({
-    required this.imageUrl,
-    required this.onTap,
-  });
+  const _ImageTile({required this.imageUrl, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -227,9 +225,7 @@ class _ImageTile extends StatelessWidget {
 class _VideoTile extends StatefulWidget {
   final String videoUrl;
 
-  const _VideoTile({
-    required this.videoUrl,
-  });
+  const _VideoTile({required this.videoUrl});
 
   @override
   State<_VideoTile> createState() => _VideoTileState();
@@ -274,11 +270,10 @@ class _VideoTileState extends State<_VideoTile> {
 
     VideoPlayerController? controller;
     try {
-      controller = VideoPlayerController.networkUrl(
-        Uri.parse(widget.videoUrl),
-      );
+      controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
       await controller.initialize();
       await controller.setLooping(true);
+      controller.addListener(_onVideoChanged);
 
       if (!mounted || loadId != _loadId) {
         await controller.dispose();
@@ -303,9 +298,87 @@ class _VideoTileState extends State<_VideoTile> {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
 
-    setState(() {
-      controller.value.isPlaying ? controller.pause() : controller.play();
-    });
+    if (controller.value.isPlaying) {
+      controller.pause();
+    } else {
+      controller.play();
+      _showExpandedPlayer(controller);
+    }
+  }
+
+  Future<void> _showExpandedPlayer(VideoPlayerController controller) async {
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogContext) {
+        return Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: SizedBox(
+                    width: controller.value.size.width,
+                    height: controller.value.size.height,
+                    child: VideoPlayer(controller),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: InkWell(
+                  onTap: () {
+                    controller.pause();
+                    Navigator.of(dialogContext).pop();
+                  },
+                  child: const Center(
+                    child: Icon(
+                      Icons.pause_circle_filled,
+                      color: Colors.white,
+                      size: 52,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: MediaQuery.paddingOf(dialogContext).top + 8,
+                right: 8,
+                child: IconButton(
+                  tooltip: 'Exit fullscreen',
+                  onPressed: () {
+                    controller.pause();
+                    Navigator.of(dialogContext).pop();
+                  },
+                  icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: VideoProgressIndicator(
+                  controller,
+                  allowScrubbing: true,
+                  colors: const VideoProgressColors(
+                    playedColor: AppColors.primary,
+                    bufferedColor: AppColors.lightGrey,
+                    backgroundColor: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (controller.value.isPlaying) controller.pause();
+    if (mounted) setState(() {});
+  }
+
+  void _onVideoChanged() {
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
@@ -332,19 +405,20 @@ class _VideoTileState extends State<_VideoTile> {
               )
             else
               Center(
-                child: _isInitializing
-                    ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(
-                        _hasError
-                            ? Icons.videocam_off_outlined
-                            : Icons.video_library_outlined,
-                        color: AppColors.textWhite,
-                        size: 28,
-                      ),
+                child:
+                    _isInitializing
+                        ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                        : Icon(
+                          _hasError
+                              ? Icons.videocam_off_outlined
+                              : Icons.video_library_outlined,
+                          color: AppColors.textWhite,
+                          size: 28,
+                        ),
               ),
             if (controller != null && controller.value.isInitialized)
               Positioned.fill(

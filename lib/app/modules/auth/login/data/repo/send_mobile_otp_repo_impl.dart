@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:ministry_of_minority_affairs/app/core/mixin/popup_mixin.dart';
@@ -21,10 +23,28 @@ class SendMobileOtpRepoImpl extends SendMobileOtpRepo
     required String mobileNo,
   }) async {
     try {
-      final resp = await apiService.post(
-        NetworkConstants.login,
-        data: {"phoneNumber": mobileNo},
-      );
+      final cancelToken = dio.CancelToken();
+
+      final resp = await apiService
+          .post(
+            NetworkConstants.login,
+            data: {"phoneNumber": mobileNo},
+            cancelToken: cancelToken,
+            options: dio.Options(
+              sendTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 30),
+              extra: {'noRetry': true, 'noAuth': true},
+            ),
+          )
+          .timeout(
+            const Duration(seconds: 25),
+            onTimeout: () {
+              cancelToken.cancel("login timeout");
+              throw TimeoutException("Login request timed out");
+            },
+          );
+      debugPrint("LOGIN STATUS: ${resp.statusCode}");
+      debugPrint("LOGIN RESPONSE: ${resp.data}");
       if (resp.statusCode == HttpStatus.ok) {
         return SendMobileOtpRespModel.fromJson(resp.data);
       } else {
@@ -36,8 +56,23 @@ class SendMobileOtpRepoImpl extends SendMobileOtpRepo
         );
         return modelData;
       }
-    } catch (e) {
-      throw Exception(e);
+    } on dio.DioException catch (e) {
+      debugPrint("DIO ERROR TYPE: ${e.type}");
+      debugPrint("DIO ERROR MESSAGE: ${e.message}");
+      debugPrint("DIO ERROR: ${e.error}");
+      debugPrint("DIO RESPONSE: ${e.response?.data}");
+      debugPrint("DIO STATUS: ${e.response?.statusCode}");
+      debugPrint("REQUEST URI: ${e.requestOptions.uri}");
+      debugPrint("REQUEST METHOD: ${e.requestOptions.method}");
+      debugPrint("REQUEST HEADERS: ${e.requestOptions.headers}");
+
+      if (e.error is SocketException) {
+        final socketError = e.error as SocketException;
+        debugPrint("SOCKET ERROR: ${socketError.message}");
+        debugPrint("SOCKET ADDRESS: ${socketError.address}");
+      }
+
+      rethrow;
     }
   }
 

@@ -1,10 +1,16 @@
 import 'package:get/get.dart';
 import 'package:ministry_of_minority_affairs/app/modules/calender/bindings/calendar_project_binding.dart';
 import 'package:ministry_of_minority_affairs/app/modules/calender/views/calendar_project.dart';
+import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/binding/dmwo_question_binding.dart';
+import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/view/dmwo_question.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functional/binding/functional_binding.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functional/view/functional_screen.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functionalProjects/binding/project_functional_binding.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functionalProjects/view/project_functional_view.dart';
+import 'package:ministry_of_minority_affairs/app/modules/nirdList/binding/nirdlist_binding.dart';
+import 'package:ministry_of_minority_affairs/app/modules/nirdList/view/nirdlist_view.dart';
+import 'package:ministry_of_minority_affairs/app/modules/dmwo/binding/dmwolist_binding.dart';
+import 'package:ministry_of_minority_affairs/app/modules/dmwo/view/dmwolist_view.dart';
 import 'package:ministry_of_minority_affairs/app/modules/pin/bindings/check_old_pin_binding.dart';
 import 'package:ministry_of_minority_affairs/app/modules/pin/views/check_old_pin.dart';
 import 'package:ministry_of_minority_affairs/app/modules/projectDetails/binding/upload_project_details_binding.dart';
@@ -30,6 +36,9 @@ import 'package:ministry_of_minority_affairs/app/modules/auth/views/pin_login_vi
 import 'package:ministry_of_minority_affairs/app/modules/projectDetails/binding/work_detail_binding.dart';
 
 import 'package:ministry_of_minority_affairs/app/modules/projectDetails/views/work_detail_view.dart';
+import 'package:ministry_of_minority_affairs/app/nird/binding/nird_question_binding.dart';
+import 'package:ministry_of_minority_affairs/app/nird/view/nird_question.dart';
+import 'package:ministry_of_minority_affairs/app/nird/view/nird_question1.dart';
 import 'package:ministry_of_minority_affairs/app/stateModules/dashboard/binding/state_dashboard_binding.dart';
 import 'package:ministry_of_minority_affairs/app/stateModules/dashboard/view/state_dashboard.dart';
 import 'package:ministry_of_minority_affairs/app/stateModules/officerLIst/binding/officer_list_view_binding.dart';
@@ -160,6 +169,34 @@ class AppPages {
       name: AppRoutes.functional,
       page: () => FunctionalScreen(),
       binding: FunctionalBinding(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+    GetPage(
+      name: AppRoutes.nirdQuestion,
+      page: () => NirdQuestion(),
+      binding: NirdQuestionBinding(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+    GetPage(
+      name: AppRoutes.nirdListView,
+      page: () => NirdlistView(),
+      binding: NirdlistBinding(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+    GetPage(
+      name: AppRoutes.dmwoListView,
+      page: () => const DMWOListView(),
+      binding: DMWOListBinding(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+    GetPage(
+      name: AppRoutes.dmwoQuestion,
+      page: () => const DMWOQuestion(),
+      binding: DMWOQuestionBinding(),
       transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 300),
     ),

@@ -299,6 +299,49 @@ class StateDashboard extends GetView<StateDashboardController> {
                       ),
                     ],
                   ),
+                  if (controller.userRole.value
+                          .toLowerCase()
+                          .replaceAll(RegExp(r'[^a-z]'), '') ==
+                      'districtofficer')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Material(
+                        color: AppColors.textWhite,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            Get.toNamed(AppRoutes.dmwoListView);
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            height: 56,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.primary.withValues(alpha: 0.12),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.fact_check_outlined,
+                                    color: AppColors.primary, size: 22),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: CustomText(
+                                    text: 'Functionality Assessment',
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                Icon(Icons.arrow_forward_ios,
+                                    color: AppColors.primary, size: 16),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );

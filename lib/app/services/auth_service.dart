@@ -15,6 +15,7 @@ class AuthService extends GetxService {
   final RxnString _userId = RxnString();
   final RxnString _fcmToken = RxnString();
   final RxnString _userRole = RxnString();
+  final RxnString _userName = RxnString();
   final RxnString _pin = RxnString();
   final RxBool _isPinSet = false.obs;
   final RxBool _isPinVerifiedForSession = false.obs;
@@ -122,6 +123,22 @@ class AuthService extends GetxService {
     _userRole(role);
   }
 
+  Future<void> setUserName(String userName) async {
+    await storage.writeKey(key: SStorageKeys.userName, value: userName);
+    _userName(userName);
+  }
+
+  Future<String?> getUserName() async {
+    final userName = _userName.value;
+    if (userName != null && userName.isNotEmpty) {
+      return userName;
+    }
+
+    final value = await storage.readKey(key: SStorageKeys.userName);
+    _userName(value);
+    return value;
+  }
+
   Future<bool> isPinMatched(String pin) async {
     final value = await storage.readKey(key: SStorageKeys.mobilePin);
     return value != null && value == pin;
@@ -158,17 +175,52 @@ class AuthService extends GetxService {
     return _normalizeRole(role) == 'stateofficer';
   }
 
+  Future<bool> isCGOStateOfficer() async {
+    final role = await getUserRole();
+    return _normalizeRole(role) == 'cgostateofficer';
+  }
+
   Future<bool> isDistrictOfficer() async {
     final role = await getUserRole();
     return _normalizeRole(role) == 'districtofficer';
   }
 
+  Future<bool> isCGODistrictOfficer() async {
+    final role = await getUserRole();
+    return _normalizeRole(role) == 'cgodistrictofficer';
+  }
+
+  Future<bool> isNirdprOfficer() async {
+    final role = await getUserRole();
+    return _normalizeRole(role) == 'nirdprofficer';
+  }
+
+  Future<bool> isCGOFieldOfficer() async {
+    final role = await getUserRole();
+    return _normalizeRole(role) == 'cgoofficer';
+  }
+
   Future<String> dashboardRoute() async {
     final stateOfficer = await isStateOfficer();
+    final cgoStateofficer = await isCGOStateOfficer();
+
     final districtOfficer = await isDistrictOfficer();
-    return stateOfficer || districtOfficer
-        ? AppRoutes.stateDashboard
-        : AppRoutes.home;
+    final cgoDistrictofficer = await isCGODistrictOfficer();
+
+    final nirdprOfficer = await isNirdprOfficer();
+
+    if (nirdprOfficer) {
+      return AppRoutes.nirdListView;
+    }
+
+    if (stateOfficer ||
+        districtOfficer ||
+        cgoStateofficer ||
+        cgoDistrictofficer) {
+      return AppRoutes.stateDashboard;
+    }
+
+    return AppRoutes.home;
   }
 
   String _normalizeRole(String? role) =>

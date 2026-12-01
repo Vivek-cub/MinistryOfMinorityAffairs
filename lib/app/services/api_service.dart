@@ -105,29 +105,72 @@ class ApiService extends GetxService {
       options: options,
     );
   }
+
+  Future<network.Response<T>> patch<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    network.Options? options,
+    network.CancelToken? cancelToken,
+    network.ProgressCallback? onSendProgress,
+    network.ProgressCallback? onReceiveProgress,
+  }) {
+    return _dio.patch(
+      path,
+      data: data,
+      queryParameters: query,
+      cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress,
+      onSendProgress: onSendProgress,
+      options: options,
+    );
+  }
 }
 
 class DioInterceptor extends network.InterceptorsWrapper with DioErrorHandler {
   static final Map<String, int> _errorCounts = {};
+
+  // @override
+  // void onRequest(
+  //   network.RequestOptions options,
+  //   network.RequestInterceptorHandler handler,
+  // ) {
+  //   final token = Get.find<AuthService>().getToken;
+  //   final userId = Get.find<AuthService>().getUserId();
+  //   if (token != null) {
+  //     options.headers.addAll({"Authorization": "Bearer $token"});
+  //   }
+  //   options.headers.addAll({'X-Client': 'mobile'});
+  //   // options.headers.addAll({"userId": "2ynan2w0yvl"});
+
+  //   final requestKey = '${options.method}_${options.path}_${options.hashCode}';
+
+  //   if (!_errorCounts.containsKey(requestKey)) {
+  //     _errorCounts[requestKey] = 0;
+  //   }
+
+  //   super.onRequest(options, handler);
+  // }
 
   @override
   void onRequest(
     network.RequestOptions options,
     network.RequestInterceptorHandler handler,
   ) {
-    final token = Get.find<AuthService>().getToken;
-    final userId = Get.find<AuthService>().getUserId();
-    if (token != null) {
-      options.headers.addAll({"Authorization": "Bearer $token"});
-    }
-    options.headers.addAll({'X-Client': 'mobile'});
-    // options.headers.addAll({"userId": "2ynan2w0yvl"});
+    final isPublicApi = options.extra['noAuth'] == true;
 
-    final requestKey = '${options.method}_${options.path}_${options.hashCode}';
+    // Always remove previously supplied authorization header
+    options.headers.remove('Authorization');
 
-    if (!_errorCounts.containsKey(requestKey)) {
-      _errorCounts[requestKey] = 0;
+    if (!isPublicApi) {
+      final token = Get.find<AuthService>().getToken;
+
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
     }
+
+    options.headers['X-Client'] = 'mobile';
 
     super.onRequest(options, handler);
   }

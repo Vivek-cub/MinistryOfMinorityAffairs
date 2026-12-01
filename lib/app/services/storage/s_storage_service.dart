@@ -8,6 +8,7 @@ enum SStorageKeys {
   mobilePin,
   simFingerprint,
   fcmToken,
+  userName,
 }
 
 class SStorageService extends GetxService {

@@ -71,7 +71,12 @@ class PinLoginController extends GetxController with PopupMixin, SnackBarMixin {
 
       if (modelData?.statusCode == '200') {
         Get.back();
+        // await authService.onLogin(modelData?.data?.token ?? '');
         await authService.onLogin(modelData?.data?.token ?? '');
+        // await authService.onLogin(
+        //   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJydzE1N2l4MHR3ODFsM24iLCJwaG9uZU51bWJlciI6Ijg3ODk5Mjc2MjYiLCJ0b2tlblZlcnNpb24iOjEsImp0aSI6IjAxM2NkNzMwLTk4MzYtNDQ2NS05Njk1LTc3MGFlNmYyOWMyYyIsImlhdCI6MTc5NTY3OTg2OCwiZXhwIjoxNzk1NzA4NjY4fQ.bPcBVXOQLBmNfCpOUZQqDVHcUdmrRmHAAeFN4Y95458",
+        // );
+        await authService.setUserName(modelData?.data?.user?.name ?? "");
         final role =
             modelData?.data?.user?.role?.name ??
             modelData?.data?.user?.role?.label ??
@@ -83,6 +88,7 @@ class PinLoginController extends GetxController with PopupMixin, SnackBarMixin {
         final route = await authService.dashboardRoute();
         Get.offNamed(route);
         // Get.offNamed(AppRoutes.home);
+        //Get.offNamed(AppRoutes.nirdListView);
       } else {
         otp.value = "";
         otpKey.currentState?.clear();

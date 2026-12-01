@@ -5,7 +5,10 @@ import 'package:ministry_of_minority_affairs/app/core/widgets/custom_text.dart';
 import 'package:ministry_of_minority_affairs/app/core/widgets/project_details_bottom_sheet.dart';
 import 'package:ministry_of_minority_affairs/app/core/widgets/title_text.dart';
 import 'package:ministry_of_minority_affairs/app/core/widgets/widgets.dart';
+import 'package:ministry_of_minority_affairs/app/modules/projectList/data/model/unit_details.dart';
 import 'package:ministry_of_minority_affairs/app/modules/projectList/data/model/user_project.dart';
+import 'package:ministry_of_minority_affairs/app/routes/app_routes.dart';
+import 'package:ministry_of_minority_affairs/app/utils/helpers.dart';
 
 class BuildUrgentProjectCard extends StatelessWidget {
   final UserProject project;
@@ -104,6 +107,29 @@ class BuildUrgentProjectCard extends StatelessWidget {
                   isUrgent == false ? AppColors.textPrimary : AppColors.error,
             ),
           ),
+          if (_hasProjectMedia(project.displayUnitDetails)) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: InkWell(
+                onTap: () => Get.toNamed(
+                  AppRoutes.seeImageList,
+                  arguments: {"unitDetails": project.displayUnitDetails},
+                ),
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 30,
+                  width: 50,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: _mediaThumbnail(
+                      _firstProjectImage(project.displayUnitDetails),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
 
           //  const SizedBox(height: AppDimensions.md),
           Row(
@@ -227,3 +253,31 @@ class BuildUrgentProjectCard extends StatelessWidget {
     );
   }
 }
+
+Widget _mediaThumbnail(String? image) =>
+    image != null
+        ? Image.network(
+            Helpers().resolveImageUrl(image),
+            fit: BoxFit.cover,
+          )
+        : const ColoredBox(
+            color: Color(0xFFE8E8E8),
+            child: Icon(Icons.play_circle_fill, color: Colors.black54),
+          );
+
+String? _firstProjectImage(UnitDetails details) {
+  for (final attachment in details.imageAtt ?? const []) {
+    if (attachment.attachmentType?.toLowerCase().trim() == 'image' &&
+        (attachment.images?.trim().isNotEmpty ?? false)) {
+      return attachment.images;
+    }
+  }
+  return null;
+}
+
+bool _hasProjectMedia(UnitDetails details) =>
+    _firstProjectImage(details) != null ||
+    (details.imageAtt?.any((attachment) =>
+            attachment.attachmentType?.toLowerCase().trim() == 'video' &&
+            (attachment.images?.trim().isNotEmpty ?? false)) ??
+        false);

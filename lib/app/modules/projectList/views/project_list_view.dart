@@ -324,7 +324,9 @@ class ProjectListView extends GetView<ProjectListController> {
                                       ),
                                     )
                                     : Center(
-                                      child: TitleText(text: "No Data Found"),
+                                      child: TitleText(
+                                        text: "No Project Found",
+                                      ),
                                     ),
                           );
                         }
