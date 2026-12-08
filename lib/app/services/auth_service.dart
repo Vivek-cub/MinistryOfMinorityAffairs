@@ -197,7 +197,7 @@ class AuthService extends GetxService {
 
   Future<bool> isCGOFieldOfficer() async {
     final role = await getUserRole();
-    return _normalizeRole(role) == 'cgoofficer';
+    return _normalizeRole(role) == 'cgofieldofficer';
   }
 
   Future<String> dashboardRoute() async {

@@ -192,9 +192,9 @@ class BuildProjectCard extends StatelessWidget {
                             // project.address ??
                             //project.unitProject?.blockTownName ??
                             // project.blockName ??
-                            project.unitProject?.districtName ??
+                            //project.unitProject?.districtName ??
                             project.districtName ??
-                            project.unitProject?.stateName ??
+                            //project.unitProject?.stateName ??
                             project.stateName ??
                             "No Address Found",
                         maxLines: 2,
@@ -265,14 +265,11 @@ class BuildProjectCard extends StatelessWidget {
 
 Widget _mediaThumbnail(String? image) =>
     image != null
-        ? Image.network(
-            Helpers().resolveImageUrl(image),
-            fit: BoxFit.cover,
-          )
+        ? Image.network(Helpers().resolveImageUrl(image), fit: BoxFit.cover)
         : const ColoredBox(
-            color: Color(0xFFE8E8E8),
-            child: Icon(Icons.play_circle_fill, color: Colors.black54),
-          );
+          color: Color(0xFFE8E8E8),
+          child: Icon(Icons.play_circle_fill, color: Colors.black54),
+        );
 
 String? _firstProjectImage(UnitDetails project, String? fallback) {
   for (final attachment in project.imageAtt ?? const []) {
@@ -287,8 +284,10 @@ String? _firstProjectImage(UnitDetails project, String? fallback) {
 
 bool _projectMediaPreview(UnitDetails project, String? fallback) {
   if (_firstProjectImage(project, fallback) != null) return true;
-  return project.imageAtt?.any((attachment) =>
-          attachment.attachmentType?.toLowerCase().trim() == 'video' &&
-          (attachment.images?.trim().isNotEmpty ?? false)) ??
+  return project.imageAtt?.any(
+        (attachment) =>
+            attachment.attachmentType?.toLowerCase().trim() == 'video' &&
+            (attachment.images?.trim().isNotEmpty ?? false),
+      ) ??
       false;
 }
