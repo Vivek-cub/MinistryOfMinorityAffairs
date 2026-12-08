@@ -3,6 +3,8 @@ import 'package:ministry_of_minority_affairs/app/modules/calender/bindings/calen
 import 'package:ministry_of_minority_affairs/app/modules/calender/views/calendar_project.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/binding/dmwo_question_binding.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/view/dmwo_question.dart';
+import 'package:ministry_of_minority_affairs/app/modules/dmwo/field/dmwofield_binding.dart';
+import 'package:ministry_of_minority_affairs/app/modules/dmwo/field/dmwofield_view.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functional/binding/functional_binding.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functional/view/functional_screen.dart';
 import 'package:ministry_of_minority_affairs/app/modules/functionalProjects/binding/project_functional_binding.dart';
@@ -197,6 +199,13 @@ class AppPages {
       name: AppRoutes.dmwoQuestion,
       page: () => const DMWOQuestion(),
       binding: DMWOQuestionBinding(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+    GetPage(
+      name: AppRoutes.dmwoFieldQuestionnaire,
+      page: () => const DmwoFieldView(),
+      binding: DmwoFieldBinding(),
       transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 300),
     ),

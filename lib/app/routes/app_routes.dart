@@ -28,6 +28,7 @@ abstract class AppRoutes {
   static const nirdListView = '/nird-list-view';
   static const dmwoListView = '/dmwo-list-view';
   static const dmwoQuestion = '/dmwo-question';
+  static const dmwoFieldQuestionnaire = '/dmwo-field-questionnaire';
 
   // Add more routes as needed
 }
