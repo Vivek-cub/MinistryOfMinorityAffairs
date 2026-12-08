@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ministry_of_minority_affairs/app/core/theme/theme_constants.dart';
 import 'package:ministry_of_minority_affairs/app/nird/controller/nird_question_controller.dart';
+import 'package:ministry_of_minority_affairs/app/nird/widget/media_path_preview.dart';
 
 bool _isNirdTextControllerReadOnly(TextEditingController fieldController) {
   if (!Get.isRegistered<NirdQuestionController>()) return false;
@@ -225,7 +226,7 @@ class NirdPhotoEvidenceButton extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 9,
         children: [
-          OutlinedButton.icon(
+          if (path.isEmpty) OutlinedButton.icon(
             onPressed: controller.isFieldReadOnly(answerKey)
                 ? null
                 : () => controller.captureImage(answerKey),
@@ -243,16 +244,7 @@ class NirdPhotoEvidenceButton extends StatelessWidget {
               ),
             ),
           ),
-          if (path.isNotEmpty)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 180),
-              child: Text(
-                path.split('/').last,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF667085)),
-              ),
-            ),
+          if (path.isNotEmpty) MediaPathPreview(path: path),
         ],
       ),
     );

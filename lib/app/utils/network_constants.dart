@@ -1,5 +1,5 @@
 sealed class NetworkConstants {
-  // static final String baseUrl = "http://49.249.23.234:80/";
+  //static final String baseUrl = "http://49.249.23.234:80/";
   static final String baseUrl = "https://pmjvk.minorityaffairs.gov.in/";
   //http://49.249.23.234
 
@@ -41,4 +41,5 @@ sealed class NetworkConstants {
   static final String nirdFilesUpload = "api/v1/pms/files/upload";
   static final String dwmoList = "api/v1/pms/project/units-list-by-role";
   static final String dwmoQuestion = "api/v1/pms/dmwo/response";
+  static final String nirdUserSummary = "api/v1/pms/nirdpr/summary";
 }

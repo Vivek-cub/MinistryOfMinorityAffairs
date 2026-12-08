@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:ministry_of_minority_affairs/app/core/theme/theme_constants.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/controller/dmwo_question_controller.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/widget/dmwo_form_widgets.dart';
@@ -126,6 +127,47 @@ class ToolTwoSection extends StatelessWidget {
                 actionController: controller.text('gap_$key'),
               );
             }).toList(),
+          ),
+        ),
+        DMWOFormCard(
+          title: 'Other Gaps',
+          icon: Icons.edit_note_outlined,
+          accent: AppColors.newSecondary,
+          child: GetBuilder<DMWOQuestionController>(
+            builder: (controller) {
+              final hasOtherGap = controller.answer('gap').trim().toLowerCase() == 'others';
+              return Column(
+                children: [
+                  DMWOAlignedRow(
+                    label: 'Gap',
+                    child: DMWOChoicePills(
+                      controller: controller,
+                      answerKey: 'gap',
+                      options: const ['Staff', 'Furniture / Equipment', 'Maintenance', 'Awareness', 'Accessibility', 'Coordination / record discrepancy', 'Others'],
+                    ),
+                  ),
+                  if (hasOtherGap) ...[
+                    DMWOAlignedRow(
+                      label: 'Specify Gaps',
+                      required: true,
+                      child: DMWOAlignedTextInput(
+                        controller: controller.text('specifyGaps'),
+                        hint: 'Specify Gaps',
+                      ),
+                    ),
+                    DMWOAlignedRow(
+                      label: 'Remarks',
+                      required: true,
+                      child: DMWOAlignedTextInput(
+                        controller: controller.text('gapRemarks'),
+                        hint: 'Remarks (required)',
+                        maxLines: 2,
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ],

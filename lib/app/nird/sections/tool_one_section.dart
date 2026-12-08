@@ -4,6 +4,7 @@ import 'package:ministry_of_minority_affairs/app/nird/controller/nird_question_c
 import 'package:ministry_of_minority_affairs/app/nird/widget/nird_form_widgets.dart';
 import 'package:ministry_of_minority_affairs/app/nird/widget/nird_source_documents_field.dart';
 import 'package:ministry_of_minority_affairs/app/nird/widget/nird_aligned_widgets.dart';
+import 'package:ministry_of_minority_affairs/app/nird/widget/media_path_preview.dart';
 
 class ToolOneSection extends StatelessWidget {
   const ToolOneSection({super.key, required this.controller});
@@ -56,30 +57,24 @@ class ToolOneSection extends StatelessWidget {
                 ),
               ),
               NirdAlignedRow(
-                label: 'Responsible Department (official record)',
-                helper: 'Official record',
-                child: NirdAlignedTextInput(
-                  controller: controller.text('responsibleDepartmentOfficialRecord'),
-                  hint: 'Official record',
-                ),
-              ),
-              NirdAlignedRow(
-                label: 'Confirmed department',
-                child: NirdAlignedTextInput(
-                  controller: controller.text('responsibleDepartmentconfirmedDepartmentOfficialRecord'),
-                  hint: 'Enter confirmed department',
-                ),
-              ),
-              NirdAlignedRow(
-                label: 'Location / geo-coordinates',
-                helper: 'Actual coordinates captured in Geo-visual Record',
+                label: 'Responsible Department',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    NirdAlignedTextInput(
+                      controller: controller.text('responsibleDepartmentOfficialRecord'),
+                      hint: 'Official record',
+                    ),
+                    const SizedBox(height: 9),
+                    NirdAlignedTextInput(
+                      controller: controller.text('responsibleDepartmentconfirmedDepartmentOfficialRecord'),
+                      hint: 'Confirmed department',
+                    ),
+                    const SizedBox(height: 9),
                     NirdSourceDocumentsField(
                       controller: controller,
-                      answerKey: 'geoCoordinatesSourceDocumentsChecked',
-                      options: const ['Portal'],
+                      answerKey: 'responsibleDepartmentStatusSourceDocumentsChecked',
+                      options: const ['Handover'],
                     ),
                   ],
                 ),
@@ -91,8 +86,26 @@ class ToolOneSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     NirdAlignedTextInput(
+                      controller: controller.text('completeHandoverOfficialRecord'),
+                      hint: 'Official record',
+                    ),
+                    const SizedBox(height: 9),
+                    NirdAlignedTextInput(
                       controller: controller.text('completionHandoverDateFieldConfirmation'),
-                      hint: 'Document / field confirmation',
+                      hint: 'Completed it by December 2026',
+                    ),
+                    const SizedBox(height: 9),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 1, bottom: 5),
+                      child: Text(
+                        'Date',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF475467)),
+                      ),
+                    ),
+                    NirdAlignedTextInput(
+                      controller: controller.text('completeHandoverCompletionDate'),
+                      hint: 'dd/mm/yyyy',
+                      keyboardType: TextInputType.datetime,
                     ),
                     const SizedBox(height: 9),
                     NirdSourceDocumentsField(
@@ -106,10 +119,20 @@ class ToolOneSection extends StatelessWidget {
               NirdAlignedRow(
                 label: 'Operational / Functional status',
                 helper: 'Actual functionality captured only in Tool 2',
-                child: NirdSourceDocumentsField(
-                  controller: controller,
-                  answerKey: 'operationalFunctionalStatusSourceDocumentsChecked',
-                  options: const ['Portal'],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NirdAlignedTextInput(
+                      controller: controller.text('operationalFunctionalOfficialRecord'),
+                      hint: 'Official record',
+                    ),
+                    const SizedBox(height: 9),
+                    NirdSourceDocumentsField(
+                      controller: controller,
+                      answerKey: 'operationalFunctionalStatusSourceDocumentsChecked',
+                      options: const ['NIGRANI'],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -290,15 +313,26 @@ class ToolOneSection extends StatelessWidget {
                   },
                 ),
               ),
+              if (controller.answer('photoVideoTaken').toUpperCase() == 'CONSENT')
               NirdAlignedRow(
                 label: 'Short video',
                 helper: 'Up to 2 minutes — only where configured and subject to consent',
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: controller.captureVideo,
-                    icon: const Icon(Icons.videocam_outlined, size: 16),
-                    label: const Text('Add video'),
+                  child: Builder(
+                    builder: (context) {
+                      final path = controller.answer('shortVideoPath').trim();
+                      if (path.isNotEmpty) {
+                        return MediaPathPreview(path: path, forceVideo: true);
+                      }
+                      return OutlinedButton.icon(
+                        onPressed: controller.isFieldReadOnly('shortVideoPath')
+                            ? null
+                            : controller.captureVideo,
+                        icon: const Icon(Icons.videocam_outlined, size: 16),
+                        label: const Text('Add video'),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -346,7 +380,7 @@ class _PhysicalQuestion extends StatelessWidget {
           const SizedBox(height: 9),
           NirdAlignedTextInput(
             controller: controller.text(remarkKey),
-            hint: 'Brief remark',
+            hint: _remarkHint(),
             maxLines: 2,
           ),
           if (photoKey != null) ...[
@@ -360,6 +394,14 @@ class _PhysicalQuestion extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _remarkHint() {
+    final value = controller.answer(answerKey).trim().toUpperCase();
+    final required = answerKey == 'enroachmentUnauthorizedUse'
+        ? value == 'YES' || value == 'PARTLY'
+        : value.isNotEmpty && value != 'YES';
+    return required ? 'Remarks (required)' : 'Remarks (optional)';
   }
 }
 

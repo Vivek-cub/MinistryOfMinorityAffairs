@@ -65,9 +65,15 @@ class _NirdQuestionState extends State<NirdQuestion> {
                     if (controller.currentStep == 0)
                       AssetDetailsSection(controller: controller)
                     else if (controller.currentStep == 1)
-                      ToolOneSection(controller: controller)
+                      IgnorePointer(
+                        ignoring: controller.projectDetails?.tool1Submitted == true,
+                        child: ToolOneSection(controller: controller),
+                      )
                     else
-                      ToolTwoSection(controller: controller),
+                      IgnorePointer(
+                        ignoring: controller.projectDetails?.tool2Submitted == true,
+                        child: ToolTwoSection(controller: controller),
+                      ),
                     NirdBottomNavigation(
                       currentStep: controller.currentStep,
                       onPrevious: controller.previousStep,

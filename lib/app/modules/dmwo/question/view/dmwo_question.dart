@@ -62,9 +62,15 @@ class _DMWOQuestionState extends State<DMWOQuestion> {
                     DMWOProjectHeader(controller: controller),
                     DMWOStepIndicator(currentStep: controller.currentStep),
                     if (controller.currentStep == 0)
-                      ToolOneSection(controller: controller)
+                      IgnorePointer(
+                        ignoring: controller.projectDetails?.tool1Submitted == true,
+                        child: ToolOneSection(controller: controller),
+                      )
                     else
-                      ToolTwoSection(controller: controller),
+                      IgnorePointer(
+                        ignoring: controller.projectDetails?.tool2Submitted == true,
+                        child: ToolTwoSection(controller: controller),
+                      ),
                     DMWOBottomNavigation(
                       currentStep: controller.currentStep,
                       onPrevious: controller.previousStep,

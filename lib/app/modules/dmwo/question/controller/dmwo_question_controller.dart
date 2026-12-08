@@ -414,6 +414,12 @@ class DMWOQuestionController extends GetxController
 
   /// Tool 1 -> PATCH with submit='tool1' -> move to Tool 2 on success.
   Future<void> submitToolOneAndNext() async {
+    if (projectDetails?.tool1Submitted == true) {
+      currentStep = 1;
+      update();
+      return;
+    }
+    if (!await _confirmSubmission('Tool 1')) return;
     final success = await _patchSection(
       submit: 'tool1',
       fields: _toolOneFields,
@@ -426,6 +432,11 @@ class DMWOQuestionController extends GetxController
 
   /// Tool 2 -> PATCH with submit='tool2'.
   Future<void> submitToolTwo() async {
+    if (projectDetails?.tool2Submitted == true) {
+      Get.off(() => const DMWOListView());
+      return;
+    }
+    if (!await _confirmSubmission('Tool 2')) return;
     final success = await _patchSection(
       submit: 'tool2',
       fields: _toolTwoFields,
@@ -433,6 +444,29 @@ class DMWOQuestionController extends GetxController
     if (success) {
       Get.off(() => const DMWOListView());
     }
+  }
+
+  Future<bool> _confirmSubmission(String section) async {
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Confirm submission'),
+        content: Text(
+          'After submitting $section, you cannot change its details. Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back<bool>(result: false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Get.back<bool>(result: true),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+    return confirmed == true;
   }
 
   Future<bool> _patchSection({
@@ -483,6 +517,8 @@ class DMWOQuestionController extends GetxController
       }
 
       _applyPayloadToLocalModel(payload);
+      if (submit == 'tool1') projectDetails?.tool1Submitted = true;
+      if (submit == 'tool2') projectDetails?.tool2Submitted = true;
       _showMessage('Success', '${_sectionTitle(submit)} saved successfully.');
       return true;
     } catch (error, stackTrace) {
@@ -516,11 +552,37 @@ class DMWOQuestionController extends GetxController
       ],
       _ => const <(String, String)>[],
     };
-
-    return requiredFields
+    final missing = requiredFields
         .where((field) => _fieldValue(field.$2).trim().isEmpty)
         .map((field) => field.$1)
         .toList();
+
+    if (submit == 'tool1') {
+      for (final (label, answerKey, remarkKey) in <(String, String, String)>[
+        ('Structure / service spaces usable', 'structureServiceSpaceUsable', 'structureServiceSpaceUsableRemarks'),
+        ('Electricity, water and sanitation available', 'electricityAvailable', 'electricityAvailableRemarks'),
+        ('Required furniture / equipment usable', 'requiredFurniture', 'requiredFurnitureRemarks'),
+        ('Safe and barrier-free', 'safeBarrierFree', 'safeBarrierFreeRemarks'),
+        ('Permanent bilingual PMJVK display board', 'permanentBilingual', 'permanentBilingualRemarks'),
+      ]) {
+        if (_fieldValue(answerKey).trim().toUpperCase() != 'YES' &&
+            _fieldValue(remarkKey).trim().isEmpty) {
+          missing.add('$label remarks');
+        }
+      }
+      final encroachment = _fieldValue('enroachmentUnauthorizedUse').trim().toUpperCase();
+      if ((encroachment == 'YES' || encroachment == 'PARTLY') &&
+          _fieldValue('enroachmentUnauthorizedUseRemarks').trim().isEmpty) {
+        missing.add('Encroachment / unauthorized use remarks');
+      }
+    }
+
+    if (submit == 'tool2' && _fieldValue('gap').trim().toLowerCase() == 'others') {
+      if (_fieldValue('specifyGaps').trim().isEmpty) missing.add('Specify Gaps');
+      if (_fieldValue('gapRemarks').trim().isEmpty) missing.add('Remarks');
+    }
+
+    return missing;
   }
 
   String _fieldValue(String key) =>
@@ -662,6 +724,9 @@ class DMWOQuestionController extends GetxController
     'actualUsePhotoPath',
     'overallUtilisation',
     'gapsArray',
+    'gap',
+    'specifyGaps',
+    'gapRemarks',
   };
 
   void previousStep() {

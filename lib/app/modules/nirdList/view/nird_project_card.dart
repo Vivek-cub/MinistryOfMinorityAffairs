@@ -34,6 +34,19 @@ class NirdProjectCard extends StatelessWidget {
 
   Widget buildNirdProjectCard(NirdData project, VoidCallback? onPressed) {
     final projectTitle = project.project?.projectName ?? "";
+    final responseStatus = project.nirdprResponse?.status?.trim().toLowerCase();
+    final buttonText =
+        responseStatus == 'in draft'
+            ? 'Continue'
+            : responseStatus == 'completed'
+                ? 'Completed'
+                : 'Inspect';
+    final buttonGradientColors =
+        responseStatus == 'in draft'
+            ? [const Color(0xFFFF6A00), const Color(0xFFFF3D2E)]
+            : responseStatus == 'completed'
+                ? [const Color(0xFF00A878), const Color(0xFF36C275)]
+                : [const Color(0xFF3568E8), const Color(0xFF6A5AE0)];
     Color statusColor;
     Color statusBgColor;
 
@@ -207,7 +220,11 @@ class NirdProjectCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              GradientButton(text: "Questionaire", onPressed: onPressed),
+              GradientButton(
+                text: buttonText,
+                onPressed: onPressed,
+                gradientColors: buttonGradientColors,
+              ),
             ],
           ),
         ],

@@ -3,14 +3,13 @@ import 'package:get/get.dart';
 import 'package:ministry_of_minority_affairs/app/core/mixin/popup_mixin.dart';
 import 'package:ministry_of_minority_affairs/app/core/mixin/snackbar_mixin.dart';
 import 'package:ministry_of_minority_affairs/app/modules/nirdList/data/model/nirdlist_response_model.dart';
+import 'package:ministry_of_minority_affairs/app/modules/nirdList/data/model/nirdpr_summary_response_model.dart';
 import 'package:ministry_of_minority_affairs/app/modules/nirdList/domain/nirdlist_repo.dart';
-import 'package:ministry_of_minority_affairs/app/services/auth_service.dart';
 
 class NirdlistController extends GetxController with SnackBarMixin, PopupMixin {
   final NirdlistRepo repo;
-  final AuthService authService;
 
-  NirdlistController(this.repo, this.authService);
+  NirdlistController(this.repo);
 
   RxString statusFilter = "".obs;
 
@@ -40,6 +39,9 @@ class NirdlistController extends GetxController with SnackBarMixin, PopupMixin {
   final searchController = TextEditingController();
   RxString username = "".obs;
   final RxString headerTitle = "Project List".obs;
+  final RxString headerEmail = "".obs;
+  final Rx<NirdprSummaryResponseModel?> summary =
+      Rx<NirdprSummaryResponseModel?>(null);
 
   @override
   void onClose() {
@@ -52,17 +54,7 @@ class NirdlistController extends GetxController with SnackBarMixin, PopupMixin {
   void onInit() {
     super.onInit();
     listScrollController.addListener(_onListScroll);
-    loadHeaderTitle();
-    loadProjects();
-  }
-
-  Future<void> loadHeaderTitle() async {
-    if (await authService.isNirdprOfficer()) {
-      final userName = await authService.getUserName();
-      if (userName != null && userName.trim().isNotEmpty) {
-        headerTitle.value = userName.trim();
-      }
-    }
+    loadSummaryAndProjects();
   }
 
   void _onListScroll() {
@@ -104,6 +96,32 @@ class NirdlistController extends GetxController with SnackBarMixin, PopupMixin {
       isLoading(false);
     }
   }
+
+  Future<void> loadSummaryAndProjects() async {
+    try {
+      summary.value = await repo.getNirdSummary();
+      final userDetails = summary.value?.data?.userDetails;
+      final name = userDetails?.name?.trim();
+      final email = userDetails?.email?.trim();
+      if (name != null && name.isNotEmpty) {
+        headerTitle.value = name;
+      }
+      if (email != null && email.isNotEmpty) {
+        headerEmail.value = email;
+      }
+    } catch (e) {
+      debugPrint('Failed to load NIRD summary: $e');
+    }
+    await loadProjects();
+  }
+
+  int get totalCount => summary.value?.data?.allotted?.count ?? 0;
+  int get submittedCount => summary.value?.data?.formsSubmitted?.count ?? 0;
+  int get inDraftCount => summary.value?.data?.yetToSubmit?.inDraft ?? 0;
+  int get notStartedCount => summary.value?.data?.yetToSubmit?.notStarted ?? 0;
+  double get submittedProgress => totalCount == 0
+      ? 0
+      : (submittedCount / totalCount).clamp(0.0, 1.0);
 
   Future<void> loadMoreProjects() async {
     if (!_hasMore || isLoading.value || isLoadingMore.value) return;

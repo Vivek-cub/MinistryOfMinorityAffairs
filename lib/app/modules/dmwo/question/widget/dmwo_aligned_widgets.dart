@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ministry_of_minority_affairs/app/core/theme/theme_constants.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/controller/dmwo_question_controller.dart';
+import 'package:ministry_of_minority_affairs/app/nird/widget/media_path_preview.dart';
 
 bool _isDMWOTextControllerReadOnly(TextEditingController fieldController) {
   if (!Get.isRegistered<DMWOQuestionController>()) return false;
@@ -230,7 +231,7 @@ class DMWOPhotoEvidenceButton extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 9,
         children: [
-          OutlinedButton.icon(
+          if (path.isEmpty) OutlinedButton.icon(
             onPressed: controller.isFieldReadOnly(answerKey)
                 ? null
                 : () => controller.captureImage(answerKey),
@@ -248,16 +249,7 @@ class DMWOPhotoEvidenceButton extends StatelessWidget {
               ),
             ),
           ),
-          if (path.isNotEmpty)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 180),
-              child: Text(
-                path.split('/').last,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF667085)),
-              ),
-            ),
+          if (path.isNotEmpty) MediaPathPreview(path: path),
         ],
       ),
     );

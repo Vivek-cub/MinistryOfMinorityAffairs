@@ -571,12 +571,14 @@ class NirdGapItem extends StatelessWidget {
     required this.checked,
     required this.onChanged,
     required this.actionController,
+    this.specifyController,
   });
 
   final String title;
   final bool checked;
   final ValueChanged<bool> onChanged;
   final TextEditingController actionController;
+  final TextEditingController? specifyController;
 
   @override
   Widget build(BuildContext context) {
@@ -608,11 +610,21 @@ class NirdGapItem extends StatelessWidget {
               ),
             ],
           ),
-          TextField(
+          if (checked && specifyController != null) ...[
+            TextField(
+              controller: specifyController,
+              style: const TextStyle(fontSize: 11),
+              decoration: const InputDecoration(hintText: 'Specify gaps (required)'),
+            ),
+            const SizedBox(height: 6),
+          ],
+          if (checked || specifyController == null) TextField(
             controller: actionController,
             style: const TextStyle(fontSize: 11),
             decoration: InputDecoration(
-              hintText: 'Tick to record action',
+              hintText: specifyController != null
+                  ? 'Remarks (required)'
+                  : 'Remarks (optional)',
               hintStyle: const TextStyle(
                 fontSize: 10,
                 color: Color(0xFF98A2B3),

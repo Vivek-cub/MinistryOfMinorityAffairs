@@ -426,6 +426,13 @@ class NirdQuestionController extends GetxController
 
   /// Asset Details -> PATCH with submit='' -> move to Tool 1 on success.
   Future<void> submitAssetDetailsAndNext() async {
+    if (projectDetails?.tool1Submitted == true &&
+        projectDetails?.tool2Submitted == true) {
+      currentStep = 1;
+      update();
+      return;
+    }
+    if (!await _confirmSubmission('Asset Details')) return;
     final success = await _patchSection(
       submit: '',
       fields: _assetDetailsFields,
@@ -438,6 +445,12 @@ class NirdQuestionController extends GetxController
 
   /// Tool 1 -> PATCH with submit='tool1' -> move to Tool 2 on success.
   Future<void> submitToolOneAndNext() async {
+    if (projectDetails?.tool1Submitted == true) {
+      currentStep = 2;
+      update();
+      return;
+    }
+    if (!await _confirmSubmission('Tool 1')) return;
     final success = await _patchSection(
       submit: 'tool1',
       fields: _toolOneFields,
@@ -450,6 +463,11 @@ class NirdQuestionController extends GetxController
 
   /// Tool 2 -> PATCH with submit='tool2'.
   Future<void> submitToolTwo() async {
+    if (projectDetails?.tool2Submitted == true) {
+      Get.offNamed(AppRoutes.nirdListView);
+      return;
+    }
+    if (!await _confirmSubmission('Tool 2')) return;
     final success = await _patchSection(
       submit: 'tool2',
       fields: _toolTwoFields,
@@ -457,6 +475,29 @@ class NirdQuestionController extends GetxController
     if (success) {
       Get.offNamed(AppRoutes.nirdListView);
     }
+  }
+
+  Future<bool> _confirmSubmission(String section) async {
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Confirm submission'),
+        content: Text(
+          'After submitting $section, you cannot change its details. Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back<bool>(result: false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Get.back<bool>(result: true),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+    return confirmed == true;
   }
 
   Future<bool> _patchSection({
@@ -507,6 +548,16 @@ class NirdQuestionController extends GetxController
       }
 
       _applyPayloadToLocalModel(payload);
+      if (submit == 'tool1' || submit == 'tool2') {
+        final updated = projectDetails!.toJson();
+        updated[submit == 'tool1' ? 'tool1Submitted' : 'tool2Submitted'] = true;
+        projectDetails =
+            NirdQuestionResponseModel.fromJson({
+              'statusCode': '200',
+              'statusMessage': 'Updated',
+              'data': updated,
+            }).data;
+      }
       _showMessage('Success', '${_sectionTitle(submit)} saved successfully.');
       return true;
     } catch (error, stackTrace) {
@@ -523,8 +574,6 @@ class NirdQuestionController extends GetxController
   List<String> _missingRequiredFields(String submit) {
     final requiredFields = switch (submit) {
       'tool1' => const <(String, String)>[
-        ('Sanctioned purpose', 'sanctionedPurpose'),
-        ('Matches sanctioned purpose', 'matchesSanctionedPurpose'),
         (
           'Asset exists and matches portal details',
           'assetExistsAndMatchesPortalDetails',
@@ -551,10 +600,92 @@ class NirdQuestionController extends GetxController
       _ => const <(String, String)>[],
     };
 
-    return requiredFields
-        .where((field) => _fieldValue(field.$2).trim().isEmpty)
-        .map((field) => field.$1)
-        .toList();
+    final missing =
+        requiredFields
+            .where((field) => _fieldValue(field.$2).trim().isEmpty)
+            .map((field) => field.$1)
+            .toList();
+
+    if (submit == 'tool1') {
+      final sanctionedPurposeValues = <String>[
+        _fieldValue('sanctionedPurpose'),
+        _fieldValue('matchesSanctionedPurpose'),
+        _fieldValue('sanctionedPurposeSourceDocumentsChecked'),
+      ];
+      if (sanctionedPurposeValues.every((value) => value.trim().isEmpty)) {
+        missing.add('Sanctioned purpose, match, or source documents');
+      }
+
+      const remarks = <(String, String, String)>[
+        (
+          'Asset exists and matches portal details',
+          'assetExistsAndMatchesPortalDetails',
+          'assetExistsAndMatchesPortalDetailsRemark',
+        ),
+        ('Handover', 'handover', 'handoverRamark'),
+        (
+          'Completed for sanctioned purpose',
+          'completedForSanctionedPurpose',
+          'completedForSanctionedPurposeRemark',
+        ),
+        (
+          'Structure / service spaces usable',
+          'structureServiceSpacesUsable',
+          'structureServiceSpacesUsableRemark',
+        ),
+        (
+          'Electricity, water and sanitation available',
+          'electricityWaterSanitationAvailable',
+          'electricityWaterSanitationAvailableRemark',
+        ),
+        (
+          'Required furniture / equipment',
+          'requiredFurniture',
+          'requiredFurnitureRemark',
+        ),
+        (
+          'Safe and barrier-free',
+          'safeBarrierFreeApplicable',
+          'safeBarrierFreeApplicableRemark',
+        ),
+        (
+          'Permanent bilingual board',
+          'permanentBilingualBoard',
+          'permanentBilingualRemarks',
+        ),
+      ];
+      for (final field in remarks) {
+        final value = _fieldValue(field.$2).trim().toUpperCase();
+        if (value.isNotEmpty &&
+            value != 'YES' &&
+            _fieldValue(field.$3).trim().isEmpty) {
+          missing.add('${field.$1} remarks');
+        }
+      }
+      final encroachment =
+          _fieldValue('enroachmentUnauthorizedUse').trim().toUpperCase();
+      if ((encroachment == 'YES' || encroachment == 'PARTLY') &&
+          _fieldValue('enroachmentUnauthorizedUseRemarks').trim().isEmpty) {
+        missing.add('Encroachment / unauthorized use remarks');
+      }
+    }
+    if (submit == 'tool2') {
+      final utilization =
+          _fieldValue('overallUtilization').trim().toUpperCase();
+      if (utilization.isNotEmpty &&
+          utilization != 'HIGH' &&
+          utilization != 'MODERATE' &&
+          _fieldValue('overallUtilizationRemarks').trim().isEmpty) {
+        missing.add('Overall utilisation remarks');
+      }
+      if (checkedGaps.contains('other') || checkedGaps.contains('Other')) {
+        if (_fieldValue('gap_other_specify').trim().isEmpty)
+          missing.add('Specify gaps');
+        if (_fieldValue('gap_other').trim().isEmpty)
+          missing.add('Other gaps remarks');
+      }
+    }
+    return missing;
   }
 
   String _fieldValue(String key) =>
@@ -616,6 +747,7 @@ class NirdQuestionController extends GetxController
 
   static const Set<String> _booleanFields = <String>{
     'interviewAgreedConsent',
+    'quoteAnonymousConsent',
     'locationConfirmedInField',
     'implementingUserDepartmentOfficialConfirmed',
   };
@@ -632,11 +764,14 @@ class NirdQuestionController extends GetxController
     final existingDateTime = DateTime.tryParse(timeValue.trim());
     if (existingDateTime != null) return existingDateTime.toIso8601String();
 
-    final date = DateTime.tryParse(dateValue.trim()) ?? _parseVisitDate(dateValue);
+    final date =
+        DateTime.tryParse(dateValue.trim()) ?? _parseVisitDate(dateValue);
     if (date == null) return timeValue;
 
-    final time = RegExp(r'^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$',
-        caseSensitive: false).firstMatch(timeValue.trim());
+    final time = RegExp(
+      r'^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$',
+      caseSensitive: false,
+    ).firstMatch(timeValue.trim());
     if (time == null) return timeValue;
     var hour = int.parse(time.group(1)!);
     final minute = int.parse(time.group(2)!);
@@ -644,11 +779,19 @@ class NirdQuestionController extends GetxController
     if (period == 'PM' && hour < 12) hour += 12;
     if (period == 'AM' && hour == 12) hour = 0;
     if (hour > 23 || minute > 59) return timeValue;
-    return DateTime(date.year, date.month, date.day, hour, minute).toIso8601String();
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    ).toIso8601String();
   }
 
   DateTime? _parseVisitDate(String value) {
-    final match = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$').firstMatch(value.trim());
+    final match = RegExp(
+      r'^(\d{1,2})/(\d{1,2})/(\d{4})$',
+    ).firstMatch(value.trim());
     if (match == null) return null;
     return DateTime.tryParse(
       '${match.group(3)}-${match.group(2)!.padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
@@ -675,6 +818,13 @@ class NirdQuestionController extends GetxController
       final remarkController = textControllers['gap_$key'];
       if (remarkController != null) {
         item['remark'] = remarkController.text;
+      }
+      if (key == 'other') {
+        final specifiedGap = textControllers['gap_other_specify']?.text.trim();
+        if (specifiedGap != null && specifiedGap.isNotEmpty) {
+          item['gap'] = specifiedGap;
+          item['key'] = 'other';
+        }
       }
       result.add(item);
     }
@@ -715,9 +865,12 @@ class NirdQuestionController extends GetxController
     'sanctionedPurposeSourceDocumentsChecked',
     'responsibleDepartmentOfficialRecord',
     'responsibleDepartmentconfirmedDepartmentOfficialRecord',
-    'geoCoordinatesSourceDocumentsChecked',
+    'responsibleDepartmentStatusSourceDocumentsChecked',
     'completionHandoverDateFieldConfirmation',
     'completionHandoverDateSourceDocumentsChecked',
+    'completeHandoverOfficialRecord',
+    'completeHandoverCompletionDate',
+    'operationalFunctionalOfficialRecord',
     'operationalFunctionalStatusSourceDocumentsChecked',
     'assetExistsAndMatchesPortalDetails',
     'assetExistsAndMatchesPortalDetailsRemark',

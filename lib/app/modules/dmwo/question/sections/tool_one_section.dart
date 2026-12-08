@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:ministry_of_minority_affairs/app/core/theme/theme_constants.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/controller/dmwo_question_controller.dart';
 import 'package:ministry_of_minority_affairs/app/modules/dmwo/question/widget/dmwo_form_widgets.dart';
@@ -214,34 +215,50 @@ class _PhysicalQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DMWOAlignedRow(
-      label: title,
-      required: required,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DMWOChoicePills(
-            controller: controller,
-            answerKey: answerKey,
-            options: const ['Yes', 'Partly', 'No'],
-            optionValues: const {'Yes': 'YES', 'Partly': 'PARTLY', 'No': 'NO'},
+    return GetBuilder<DMWOQuestionController>(
+      builder: (controller) {
+        final selected = controller.answer(answerKey).trim().toUpperCase();
+        final remarksRequired =
+            answerKey == 'enroachmentUnauthorizedUse'
+                ? selected == 'YES' || selected == 'PARTLY'
+                : selected != 'YES';
+        return DMWOAlignedRow(
+          label: title,
+          required: required,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DMWOChoicePills(
+                controller: controller,
+                answerKey: answerKey,
+                options: const ['Yes', 'Partly', 'No'],
+                optionValues: const {
+                  'Yes': 'YES',
+                  'Partly': 'PARTLY',
+                  'No': 'NO',
+                },
+              ),
+              const SizedBox(height: 9),
+              DMWOAlignedTextInput(
+                controller: controller.text(remarkKey),
+                hint:
+                    remarksRequired
+                        ? 'Remarks (required)'
+                        : 'Remarks (optional)',
+                maxLines: 2,
+              ),
+              if (photoKey != null) ...[
+                const SizedBox(height: 9),
+                DMWOPhotoEvidenceButton(
+                  controller: controller,
+                  answerKey: photoKey!,
+                  label: photoLabel,
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: 9),
-          DMWOAlignedTextInput(
-            controller: controller.text(remarkKey),
-            hint: 'Brief remark',
-            maxLines: 2,
-          ),
-          if (photoKey != null) ...[
-            const SizedBox(height: 9),
-            DMWOPhotoEvidenceButton(
-              controller: controller,
-              answerKey: photoKey!,
-              label: photoLabel,
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 }

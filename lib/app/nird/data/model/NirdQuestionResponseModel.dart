@@ -91,7 +91,7 @@ class NirdQuestionDataModel {
     this.sanctionedPurposeSourceDocumentsChecked,
     this.responsibleDepartmentOfficialRecord,
     this.responsibleDepartmentconfirmedDepartmentOfficialRecord,
-    this.geoCoordinatesSourceDocumentsChecked,
+    this.responsibleDepartmentStatusSourceDocumentsChecked,
     this.completionHandoverDateFieldConfirmation,
     this.completionHandoverDateSourceDocumentsChecked,
     this.operationalFunctionalStatusSourceDocumentsChecked,
@@ -194,6 +194,9 @@ class NirdQuestionDataModel {
     this.tool2Submitted,
     this.createdAt,
     this.updatedAt,
+    this.operationalFunctionalOfficialRecord,
+    this.completeHandoverOfficialRecord,
+    this.completeHandoverCompletionDate,
   });
 
   final String? Id;
@@ -215,7 +218,7 @@ class NirdQuestionDataModel {
   final String? sanctionedPurposeSourceDocumentsChecked;
   final String? responsibleDepartmentOfficialRecord;
   final String? responsibleDepartmentconfirmedDepartmentOfficialRecord;
-  final String? geoCoordinatesSourceDocumentsChecked;
+  final String? responsibleDepartmentStatusSourceDocumentsChecked;
   final String? completionHandoverDateFieldConfirmation;
   final String? completionHandoverDateSourceDocumentsChecked;
   final String? operationalFunctionalStatusSourceDocumentsChecked;
@@ -318,6 +321,9 @@ class NirdQuestionDataModel {
   final bool? tool2Submitted;
   final String? createdAt;
   final String? updatedAt;
+  final String? operationalFunctionalOfficialRecord;
+  final String? completeHandoverOfficialRecord;
+  final String? completeHandoverCompletionDate;
 
   factory NirdQuestionDataModel.fromJson(Map<String, dynamic> json) {
     return NirdQuestionDataModel(
@@ -332,8 +338,9 @@ class NirdQuestionDataModel {
       locationDiffersValue: json['locationDiffersValue']?.toString(),
       implementingUserDepartmentOfficial:
           json['implementingUserDepartmentOfficial']?.toString(),
-      implementingUserDepartmentOfficialConfirmed:
-          _asBool(json['implementingUserDepartmentOfficialConfirmed']),
+      implementingUserDepartmentOfficialConfirmed: _asBool(
+        json['implementingUserDepartmentOfficialConfirmed'],
+      ),
       dateOfVisit: json['dateOfVisit']?.toString(),
       timeOfVisit: json['timeOfVisit']?.toString(),
       investigator: json['investigator']?.toString(),
@@ -344,9 +351,10 @@ class NirdQuestionDataModel {
       responsibleDepartmentOfficialRecord:
           json['responsibleDepartmentOfficialRecord']?.toString(),
       responsibleDepartmentconfirmedDepartmentOfficialRecord:
-          json['responsibleDepartmentconfirmedDepartmentOfficialRecord']?.toString(),
-      geoCoordinatesSourceDocumentsChecked:
-          json['geoCoordinatesSourceDocumentsChecked']?.toString(),
+          json['responsibleDepartmentconfirmedDepartmentOfficialRecord']
+              ?.toString(),
+      responsibleDepartmentStatusSourceDocumentsChecked:
+          json['responsibleDepartmentStatusSourceDocumentsChecked']?.toString(),
       completionHandoverDateFieldConfirmation:
           json['completionHandoverDateFieldConfirmation']?.toString(),
       completionHandoverDateSourceDocumentsChecked:
@@ -378,7 +386,8 @@ class NirdQuestionDataModel {
           json['electricityWaterSanitationAvailablePhotoPath']?.toString(),
       requiredFurniture: json['requiredFurniture']?.toString(),
       requiredFurnitureRemark: json['requiredFurnitureRemark']?.toString(),
-      requiredFurniturePhotoPath: json['requiredFurniturePhotoPath']?.toString(),
+      requiredFurniturePhotoPath:
+          json['requiredFurniturePhotoPath']?.toString(),
       safeBarrierFreeApplicable: json['safeBarrierFreeApplicable']?.toString(),
       safeBarrierFreeApplicableRemark:
           json['safeBarrierFreeApplicableRemark']?.toString(),
@@ -388,7 +397,8 @@ class NirdQuestionDataModel {
       permanentBilingualRemarks: json['permanentBilingualRemarks']?.toString(),
       permanentBilingualPhotoPath:
           json['permanentBilingualPhotoPath']?.toString(),
-      enroachmentUnauthorizedUse: json['enroachmentUnauthorizedUse']?.toString(),
+      enroachmentUnauthorizedUse:
+          json['enroachmentUnauthorizedUse']?.toString(),
       enroachmentUnauthorizedUseRemarks:
           json['enroachmentUnauthorizedUseRemarks']?.toString(),
       enroachmentUnauthorizedUsePhotoPath:
@@ -404,12 +414,14 @@ class NirdQuestionDataModel {
           json['photographFunctionalAreaPath']?.toString(),
       photographUtilitiesPath: json['photographUtilitiesPath']?.toString(),
       shortVideoPath: json['shortVideoPath']?.toString(),
-      functionalityCurrentStatus: json['functionalityCurrentStatus']?.toString(),
+      functionalityCurrentStatus:
+          json['functionalityCurrentStatus']?.toString(),
       functionalityCurrentStatusResponseOrEvidence:
           json['functionalityCurrentStatusResponseOrEvidence']?.toString(),
       actualUseValue: json['actualUseValue']?.toString(),
       actualUseSource: json['actualUseSource']?.toString(),
-      actualUseEvidencePhotoPath: json['actualUseEvidencePhotoPath']?.toString(),
+      actualUseEvidencePhotoPath:
+          json['actualUseEvidencePhotoPath']?.toString(),
       frequencyUseValue: json['frequencyUseValue']?.toString(),
       frequencyUseSource: json['frequencyUseSource']?.toString(),
       frequenceUseEvidencePhotoPath:
@@ -434,7 +446,8 @@ class NirdQuestionDataModel {
               .toList(),
       catchment: json['catchment']?.toString(),
       groupsFacingBarriers: json['groupsFacingBarriers']?.toString(),
-      overallBeneficiaryCoverage: json['overallBeneficiaryCoverage']?.toString(),
+      overallBeneficiaryCoverage:
+          json['overallBeneficiaryCoverage']?.toString(),
       institutionalHead: json['institutionalHead']?.toString(),
       implementingOfficial: json['implementingOfficial']?.toString(),
       localBody: json['localBody']?.toString(),
@@ -488,6 +501,14 @@ class NirdQuestionDataModel {
       tool2Submitted: _asBool(json['tool2Submitted']),
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
+      operationalFunctionalOfficialRecord:
+          json['operationalFunctionalOfficialRecord']?.toString(),
+
+      completeHandoverOfficialRecord:
+          json['completeHandoverOfficialRecord']?.toString(),
+
+      completeHandoverCompletionDate:
+          json['completeHandoverCompletionDate']?.toString(),
     );
   }
 
@@ -514,8 +535,8 @@ class NirdQuestionDataModel {
     'responsibleDepartmentOfficialRecord': responsibleDepartmentOfficialRecord,
     'responsibleDepartmentconfirmedDepartmentOfficialRecord':
         responsibleDepartmentconfirmedDepartmentOfficialRecord,
-    'geoCoordinatesSourceDocumentsChecked':
-        geoCoordinatesSourceDocumentsChecked,
+    'responsibleDepartmentStatusSourceDocumentsChecked':
+        responsibleDepartmentStatusSourceDocumentsChecked,
     'completionHandoverDateFieldConfirmation':
         completionHandoverDateFieldConfirmation,
     'completionHandoverDateSourceDocumentsChecked':
@@ -626,6 +647,11 @@ class NirdQuestionDataModel {
     'tool2Submitted': tool2Submitted,
     'createdAt': createdAt,
     'updatedAt': updatedAt,
+    'operationalFunctionalOfficialRecord': operationalFunctionalOfficialRecord,
+
+    'completeHandoverOfficialRecord': completeHandoverOfficialRecord,
+
+    'completeHandoverCompletionDate': completeHandoverCompletionDate,
   };
 }
 

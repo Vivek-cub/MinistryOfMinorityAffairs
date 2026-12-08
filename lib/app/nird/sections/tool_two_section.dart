@@ -170,7 +170,7 @@ class ToolTwoSection extends StatelessWidget {
                     const SizedBox(height: 9),
                     NirdAlignedTextInput(
                       controller: controller.text('overallUtilizationRemarks'),
-                      hint: 'Main constraints and action',
+                      hint: _overallUtilizationRemarkHint(),
                       maxLines: 2,
                     ),
                   ],
@@ -192,6 +192,9 @@ class ToolTwoSection extends StatelessWidget {
                     controller.checkedGaps.contains(gap),
                 onChanged: (value) => controller.toggleGap(key, value),
                 actionController: controller.text('gap_$key'),
+                specifyController: key == 'other'
+                    ? controller.text('gap_other_specify')
+                    : null,
               );
             }).toList(),
           ),
@@ -209,5 +212,12 @@ class ToolTwoSection extends StatelessWidget {
       default:
         return label.toLowerCase();
     }
+  }
+
+  String _overallUtilizationRemarkHint() {
+    final value = controller.answer('overallUtilization').trim().toUpperCase();
+    return value == 'HIGH' || value == 'MODERATE'
+        ? 'Remarks (optional)'
+        : 'Remarks (required)';
   }
 }

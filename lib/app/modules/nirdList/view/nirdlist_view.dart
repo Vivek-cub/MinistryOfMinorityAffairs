@@ -39,7 +39,9 @@ class NirdlistView extends GetView<NirdlistController> {
                   // Header
                   Obx(() => WorkProgressHeader(
                     title: controller.headerTitle.value,
-                    subtitle: 'Track Progress of works in real-time',
+                    subtitle: controller.headerEmail.value.isNotEmpty
+                        ? controller.headerEmail.value
+                        : 'Track Progress of works in real-time',
                     avatarAssetPath: ImageAssets.emblemImage,
                     widget: Row(
                       children: [
@@ -71,6 +73,14 @@ class NirdlistView extends GetView<NirdlistController> {
                     ),
                   )),
 
+                  Obx(() => _NirdSummaryCard(
+                    total: controller.totalCount,
+                    submitted: controller.submittedCount,
+                    inDraft: controller.inDraftCount,
+                    notStarted: controller.notStartedCount,
+                    progress: controller.submittedProgress,
+                  )),
+
                   // Projects List
                   Expanded(
                     child: Obx(() {
@@ -82,7 +92,7 @@ class NirdlistView extends GetView<NirdlistController> {
                           onRefresh: () async {
                             controller.searchController.clear();
                             controller.searchQuery.value = "";
-                            controller.loadProjects();
+                            await controller.loadSummaryAndProjects();
                           },
                           child:
                               controller.projects.isNotEmpty
@@ -150,4 +160,93 @@ class NirdlistView extends GetView<NirdlistController> {
       ),
     );
   }
+}
+
+class _NirdSummaryCard extends StatelessWidget {
+  const _NirdSummaryCard({
+    required this.total,
+    required this.submitted,
+    required this.inDraft,
+    required this.notStarted,
+    required this.progress,
+  });
+
+  final int total;
+  final int submitted;
+  final int inDraft;
+  final int notStarted;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      elevation: 2,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 72,
+              height: 72,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 7,
+                    backgroundColor: AppColors.background,
+                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  ),
+                  Text('${(progress * 100).round()}%',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('NIRDPR Forms',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      _SummaryValue(label: 'Total', value: total),
+                      _SummaryValue(label: 'Submitted', value: submitted),
+                      _SummaryValue(label: 'In draft', value: inDraft),
+                      _SummaryValue(label: 'Not started', value: notStarted),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryValue extends StatelessWidget {
+  const _SummaryValue({required this.label, required this.value});
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => RichText(
+    text: TextSpan(
+      style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+      children: [
+        TextSpan(text: '$value ', style: const TextStyle(fontWeight: FontWeight.bold)),
+        TextSpan(text: label),
+      ],
+    ),
+  );
 }

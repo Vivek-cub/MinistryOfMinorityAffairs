@@ -25,7 +25,14 @@ class GradientButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: AppButtonGradientColor.gradient,
+        gradient:
+            gradientColors != null
+                ? LinearGradient(
+                  colors: gradientColors!,
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                )
+                : AppButtonGradientColor.gradient,
         borderRadius: BorderRadius.circular(8),
       ),
       child: InkWell(
