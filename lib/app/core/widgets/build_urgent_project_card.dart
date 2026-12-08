@@ -112,10 +112,11 @@ class BuildUrgentProjectCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: InkWell(
-                onTap: () => Get.toNamed(
-                  AppRoutes.seeImageList,
-                  arguments: {"unitDetails": project.displayUnitDetails},
-                ),
+                onTap:
+                    () => Get.toNamed(
+                      AppRoutes.seeImageList,
+                      arguments: {"unitDetails": project.displayUnitDetails},
+                    ),
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
                   height: 30,
@@ -256,14 +257,11 @@ class BuildUrgentProjectCard extends StatelessWidget {
 
 Widget _mediaThumbnail(String? image) =>
     image != null
-        ? Image.network(
-            Helpers().resolveImageUrl(image),
-            fit: BoxFit.cover,
-          )
+        ? Image.network(Helpers().resolveImageUrl(image), fit: BoxFit.cover)
         : const ColoredBox(
-            color: Color(0xFFE8E8E8),
-            child: Icon(Icons.play_circle_fill, color: Colors.black54),
-          );
+          color: Color(0xFFE8E8E8),
+          child: Icon(Icons.play_circle_fill, color: Colors.black54),
+        );
 
 String? _firstProjectImage(UnitDetails details) {
   for (final attachment in details.imageAtt ?? const []) {
@@ -277,7 +275,9 @@ String? _firstProjectImage(UnitDetails details) {
 
 bool _hasProjectMedia(UnitDetails details) =>
     _firstProjectImage(details) != null ||
-    (details.imageAtt?.any((attachment) =>
-            attachment.attachmentType?.toLowerCase().trim() == 'video' &&
-            (attachment.images?.trim().isNotEmpty ?? false)) ??
+    (details.imageAtt?.any(
+          (attachment) =>
+              attachment.attachmentType?.toLowerCase().trim() == 'video' &&
+              (attachment.images?.trim().isNotEmpty ?? false),
+        ) ??
         false);
