@@ -1,132 +1,179 @@
 import 'dart:io';
 
-/// Answers and evidence for the independent DMWO field questionnaire.
 class DmwoField {
-  DmwoField({this.unitId, Map<String, dynamic>? answers})
-    : answers = answers ?? <String, dynamic>{};
+  DmwoField({
+    this.unitId,
+    Map<String, dynamic>? answers,
+    this.declarationConfirmed = false,
+  }) : answers = answers ?? <String, dynamic>{};
 
   final String? unitId;
+  bool declarationConfirmed;
   final Map<String, dynamic> answers;
 
   String? answer(String key) => answers[key]?.toString();
-  void setAnswer(String key, Object? value) => answers[key] = value;
+  void setAnswer(String key, Object? value) {
+    if (value == null || value.toString().isEmpty) {
+      answers.remove(key);
+    } else {
+      answers[key] = value;
+    }
+  }
 
   Map<String, dynamic> toJson() => {
     if (unitId != null) 'unitId': unitId,
+    'declaration':
+        'I have verified the site findings and recorded the action taken or required on all deficiencies.',
+    'declarationConfirmed': declarationConfirmed,
     'answers': answers.map((key, value) => MapEntry(key, _jsonValue(value))),
   };
 
   factory DmwoField.fromJson(Map<String, dynamic> json) => DmwoField(
     unitId: json['unitId']?.toString(),
+    declarationConfirmed: json['declarationConfirmed'] == true,
     answers: Map<String, dynamic>.from(json['answers'] as Map? ?? const {}),
   );
 
   static Object? _jsonValue(Object? value) {
     if (value is File) return value.path;
     if (value is DateTime) return value.toIso8601String();
-    if (value is Map) {
-      return value.map(
-        (key, item) => MapEntry(key.toString(), _jsonValue(item)),
-      );
-    }
+    if (value is Map)
+      return value.map((k, v) => MapEntry(k.toString(), _jsonValue(v)));
     if (value is List) return value.map(_jsonValue).toList();
     return value;
   }
 }
 
-class DmwoFieldQuestion {
-  const DmwoFieldQuestion({
-    required this.key,
-    required this.text,
-    this.evidenceLabel,
-  });
-  final String key;
-  final String text;
-  final String? evidenceLabel;
+class DmwoFieldOption {
+  const DmwoFieldOption({this.optionId, this.optionValue, this.displayOrder});
+  final int? optionId;
+  final String? optionValue;
+  final int? displayOrder;
+  factory DmwoFieldOption.fromJson(Map<String, dynamic> json) =>
+      DmwoFieldOption(
+        optionId: int.tryParse('${json['optionId']}'),
+        optionValue: json['optionValue']?.toString(),
+        displayOrder: int.tryParse('${json['displayOrder']}'),
+      );
+  Map<String, dynamic> toJson() => {
+    'optionId': optionId,
+    'optionValue': optionValue,
+    'displayOrder': displayOrder,
+  };
 }
 
-const dmwoFieldQuestions = <DmwoFieldQuestion>[
-  DmwoFieldQuestion(
-    key: 'q1',
-    text:
-        'Has the asset been handed over to the User Department and the handover record confirmed?',
-    evidenceLabel: 'Handover photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q2',
-    text:
-        'Have you verified that the asset exists and matches the approved PMJVK asset record?',
-    evidenceLabel: 'Asset exterior photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q3',
-    text: 'Is the asset functional and ready to deliver its intended service?',
-    evidenceLabel: 'Photograph of operational area',
-  ),
-  DmwoFieldQuestion(
-    key: 'q4',
-    text:
-        'Are the building and service spaces safe and usable, with any visible civil-work defects addressed?',
-    evidenceLabel: 'Photograph of usable area/safety condition',
-  ),
-  DmwoFieldQuestion(
-    key: 'q5',
-    text:
-        "Is reliable electricity available for the asset's intended operations?",
-    evidenceLabel: 'Working electricity supply photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q6',
-    text: 'Is water available and usable wherever required for the service?',
-    evidenceLabel: 'Water point/supply photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q7',
-    text: 'Are sanitation facilities available, clean and usable?',
-    evidenceLabel: 'Sanitation facilities photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q8',
-    text:
-        'Have you ensured that the required furniture and equipment are available and usable for the intended service?',
-    evidenceLabel: 'Furniture/equipment photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q9',
-    text: 'Is a usable ramp or other required PwD access provided?',
-    evidenceLabel: 'Ramp or accessible entrance photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q10',
-    text: 'Are the required safety arrangements in place and usable?',
-    evidenceLabel: 'Safety measures photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q11',
-    text:
-        'Is the prescribed PMJVK signage/display board installed and legible?',
-    evidenceLabel: 'Installed signage photograph',
-  ),
-  DmwoFieldQuestion(
-    key: 'q12',
-    text: 'Has the asset been inaugurated?',
-    evidenceLabel: 'Inauguration photograph/evidence',
-  ),
-  DmwoFieldQuestion(
-    key: 'q13',
-    text: 'Is the asset being used for the intended public service?',
-    evidenceLabel: 'Service and attendance/occupancy evidence',
-  ),
-  DmwoFieldQuestion(
-    key: 'q14',
-    text:
-        'Is the required staff available for the intended service to operate?',
-    evidenceLabel: 'Staff/service record or supporting evidence',
-  ),
-  DmwoFieldQuestion(
-    key: 'q15',
-    text:
-        'Are maintenance arrangements in place to keep the asset operational?',
-    evidenceLabel: 'Maintenance record/supporting evidence',
-  ),
-];
+class DmwoFieldCondition {
+  const DmwoFieldCondition({required this.key, required this.value});
+  final String key;
+  final String value;
+  factory DmwoFieldCondition.fromJson(Map<String, dynamic> json) =>
+      DmwoFieldCondition(
+        key: '${json['key'] ?? ''}',
+        value: '${json['value'] ?? ''}',
+      );
+  Map<String, dynamic> toJson() => {'key': key, 'value': value};
+}
+
+class DmwoFieldQuestion {
+  const DmwoFieldQuestion({
+    required this.id,
+    required this.questionId,
+    required this.questionText,
+    required this.questionType,
+    required this.displayOrder,
+    this.isMandatory = false,
+    this.answer,
+    this.maxLength,
+    this.visibleWhen = const [],
+    this.dateFormat,
+    this.options = const [],
+  });
+  final String id;
+  final String questionId;
+  final String questionText;
+  final String questionType;
+  final int displayOrder;
+  final bool isMandatory;
+  final dynamic answer;
+  final int? maxLength;
+  final List<DmwoFieldCondition> visibleWhen;
+  final String? dateFormat;
+  final List<DmwoFieldOption> options;
+
+  factory DmwoFieldQuestion.fromJson(
+    Map<String, dynamic> json,
+  ) => DmwoFieldQuestion(
+    id: '${json['id'] ?? json['questionId'] ?? ''}',
+    questionId: '${json['questionId'] ?? json['id'] ?? ''}',
+    questionText: '${json['questionText'] ?? ''}',
+    questionType: '${json['questionType'] ?? 'TEXT'}'.toUpperCase(),
+    displayOrder: int.tryParse('${json['displayOrder']}') ?? 0,
+    isMandatory: json['isMandatory'] == true,
+    answer: json['answer'],
+    maxLength: int.tryParse('${json['maxLength']}'),
+    visibleWhen:
+        (json['visibleWhen'] as List? ?? [])
+            .whereType<Map>()
+            .map(
+              (v) => DmwoFieldCondition.fromJson(Map<String, dynamic>.from(v)),
+            )
+            .toList(),
+    dateFormat: json['dateFormat']?.toString(),
+    options:
+        (json['options'] as List? ?? [])
+            .whereType<Map>()
+            .map((v) => DmwoFieldOption.fromJson(Map<String, dynamic>.from(v)))
+            .toList()
+          ..sort(
+            (a, b) => (a.displayOrder ?? 0).compareTo(b.displayOrder ?? 0),
+          ),
+  );
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'questionId': questionId,
+    'questionText': questionText,
+    'questionType': questionType,
+    'isMandatory': isMandatory,
+    'answer': answer,
+    'displayOrder': displayOrder,
+    'maxLength': maxLength,
+    'visibleWhen': visibleWhen.map((v) => v.toJson()).toList(),
+    'dateFormat': dateFormat,
+    'options': options.map((v) => v.toJson()).toList(),
+  };
+}
+
+class DmwoFieldQuestionnaireResponse {
+  const DmwoFieldQuestionnaireResponse({
+    required this.fields,
+    this.statusCode,
+    this.statusMessage,
+    this.error,
+  });
+  final List<DmwoFieldQuestion> fields;
+  final int? statusCode;
+  final String? statusMessage;
+  final String? error;
+  factory DmwoFieldQuestionnaireResponse.fromJson(Map<String, dynamic> json) {
+    final raw = json['data'];
+    final list =
+        raw is List
+            ? raw
+            : raw is Map
+            ? (raw['data'] as List? ?? [])
+            : const [];
+    return DmwoFieldQuestionnaireResponse(
+      fields:
+          list
+              .whereType<Map>()
+              .map(
+                (e) => DmwoFieldQuestion.fromJson(Map<String, dynamic>.from(e)),
+              )
+              .toList()
+            ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder)),
+      statusCode: int.tryParse('${json['statusCode'] ?? json['status']}'),
+      statusMessage: json['statusMessage']?.toString(),
+      error: json['error']?.toString(),
+    );
+  }
+}

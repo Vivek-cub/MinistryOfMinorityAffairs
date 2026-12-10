@@ -28,6 +28,34 @@ class DMWOListController extends GetxController with SnackBarMixin, PopupMixin {
 
   final RxList<DMWOProjectModel> projects = <DMWOProjectModel>[].obs;
   final RxList<DMWOProjectModel> allProjects = <DMWOProjectModel>[].obs;
+  final RxInt totalProjectCount = 0.obs;
+
+  int get notStartedProjectCount =>
+      allProjects.where((project) {
+        final status =
+            project.dmwoAssetVerificationStatus?.trim().toUpperCase();
+        return status == null ||
+            status.isEmpty ||
+            (status != 'DRAFT' && status != 'SUBMITTED');
+      }).length;
+
+  int get inProgressProjectCount =>
+      allProjects
+          .where(
+            (project) =>
+                project.dmwoAssetVerificationStatus?.trim().toUpperCase() ==
+                'DRAFT',
+          )
+          .length;
+
+  int get completedProjectCount =>
+      allProjects
+          .where(
+            (project) =>
+                project.dmwoAssetVerificationStatus?.trim().toUpperCase() ==
+                'SUBMITTED',
+          )
+          .length;
   static const int pageSize = 10;
   final ScrollController listScrollController = ScrollController();
   final RxBool isLoadingMore = false.obs;
@@ -74,14 +102,16 @@ class DMWOListController extends GetxController with SnackBarMixin, PopupMixin {
       isDataLoaded(false);
 
       final modelData = await repo.getDMWOList(page: _page, limit: pageSize);
+      totalProjectCount.value = modelData?.data?.total ?? 0;
       if (modelData?.statusCode == "200") {
         final fetchedProjects = modelData?.data?.data ?? <DMWOProjectModel>[];
         allProjects.assignAll(fetchedProjects);
         _page = modelData?.data?.page ?? _page;
         final totalPages = modelData?.data?.totalPages;
-        _hasMore = totalPages != null
-            ? _page < totalPages
-            : fetchedProjects.length >= pageSize;
+        _hasMore =
+            totalPages != null
+                ? _page < totalPages
+                : fetchedProjects.length >= pageSize;
         _filterProjects(searchQuery.value);
       }
       isDataLoaded(true);
@@ -99,13 +129,16 @@ class DMWOListController extends GetxController with SnackBarMixin, PopupMixin {
       final nextPage = _page + 1;
       final modelData = await repo.getDMWOList(page: nextPage, limit: pageSize);
       if (modelData?.statusCode == '200') {
+        totalProjectCount.value =
+            modelData?.data?.total ?? totalProjectCount.value;
         final fetchedProjects = modelData?.data?.data ?? <DMWOProjectModel>[];
         allProjects.addAll(fetchedProjects);
         _page = modelData?.data?.page ?? nextPage;
         final totalPages = modelData?.data?.totalPages;
-        _hasMore = totalPages != null
-            ? _page < totalPages
-            : fetchedProjects.length >= pageSize;
+        _hasMore =
+            totalPages != null
+                ? _page < totalPages
+                : fetchedProjects.length >= pageSize;
         _filterProjects(searchQuery.value);
       } else {
         _hasMore = false;

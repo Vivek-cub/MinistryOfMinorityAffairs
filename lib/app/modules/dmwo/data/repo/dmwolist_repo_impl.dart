@@ -25,8 +25,9 @@ class DMWOListRepoImpl extends DMWOListRepo with PopupMixin, SnackBarMixin {
         query: {
           'page': page,
           'limit': limit,
-          'minUnitCost': 500,
-          'isPmjvk': true,
+          'dmwoCostFilter': true,
+          // 'minUnitCost': 500,
+          //'isPmjvk': true,
         },
         // query: {'minUnitCost': 500, 'isPmjvk': true},
       );

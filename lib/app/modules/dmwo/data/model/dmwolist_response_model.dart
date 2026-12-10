@@ -82,6 +82,7 @@ class DMWOProjectModel {
   final int? isGeotagged;
   final String? cgoId;
   final DMWOCgoModel? cgo;
+  final String? dmwoAssetVerificationStatus;
 
   const DMWOProjectModel({
     this.id,
@@ -99,6 +100,7 @@ class DMWOProjectModel {
     this.isGeotagged,
     this.cgoId,
     this.cgo,
+    this.dmwoAssetVerificationStatus,
   });
 
   factory DMWOProjectModel.fromJson(Map<String, dynamic> json) {
@@ -121,6 +123,9 @@ class DMWOProjectModel {
           json['cgo'] is Map
               ? DMWOCgoModel.fromJson(Map<String, dynamic>.from(json['cgo']))
               : null,
+
+      dmwoAssetVerificationStatus:
+          json['dmwoAssetVerificationStatus']?.toString(),
     );
   }
 
@@ -140,6 +145,7 @@ class DMWOProjectModel {
     'isGeotagged': isGeotagged,
     'cgoId': cgoId,
     'cgo': cgo?.toJson(),
+    'dmwoAssetVerificationStatus': dmwoAssetVerificationStatus,
   };
 }
 
